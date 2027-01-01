@@ -199,8 +199,22 @@ async function testPair(test) {
 	await steps("Disable the reader owner and keep working");
 	await test.change(owner, "enable");
 	await steps("Enable the original plugin again");
+	// Keep the PDF while moving the list. When its owner changes,
+	// following the selection again should need no extra click on the row.
+	if (!legacy) {
+		controller().reader.keep.click();
+		await view.itemsView.selectItem(items[0].id);
+		await wait(() => controller().reader.selectionWhileKept?.item.id === items[0].id, "held selection");
+		check(controller().reader.displayed === paper.id, "The pinned PDF changed");
+	}
 	await test.change(other, "disable");
-	await steps("Disable the other plugin");
+	if (!legacy) {
+		await wait(() => controller().reader?.displayed === paper.id, "kept PDF after handover");
+		check(controller().reader.kept, "The reader forgot the pin");
+		paper = items[0];
+		controller().reader.keep.click();
+	}
+	await steps("Disable the other plugin and resume following the selected row");
 	await test.change(other, "enable");
 	await steps("Re-enable the companion");
 	await test.change(first, "uninstall");
