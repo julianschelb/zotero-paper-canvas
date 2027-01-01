@@ -59,3 +59,39 @@ assert.equal(pending.attachment, null, "never open the previous paper's file whi
 assert.equal(pending.location, request.location);
 for (const available of [false, true]) assert.equal(pageDuringStartup(available), available);
 console.log("ok - kept and pending PDFs survive an owner change, startup respects live availability");
+
+// A Zotero notification can request new metadata while the dropped
+// paper is loading. Do not lose the drop when the first reply is stale.
+{
+	const requests = [];
+	const window = {
+		PCPageTools: {}, PCNavigation: class {},
+		PCPageBridge: class {
+			host = { getPapers: () => new Promise(resolve => requests.push(resolve)) };
+			connect() {}
+		},
+		addEventListener() {}
+	};
+	const context = vm.createContext({ window });
+	load(context, "content/boardView.js");
+	load(context, "content/app.js");
+	const app = window.PaperCanvasPage.app;
+	const placed = [];
+	Object.assign(app, {
+		started: true, settings: { board: {} }, state: {}, el: {},
+		setData(ids) { this.byID = new Map(ids.map(id => [id, {}])); },
+		view: { canvas: {
+			active: true,
+			addLibraryPapers(ids) { placed.push(...ids.filter(id => app.byID.has(id))); }
+		} }
+	});
+	const drop = app.dropLibraryPapers(["2"]);
+	await new Promise(resolve => setImmediate(resolve));
+	const refresh = app.refresh();
+	requests[0]("null");
+	await new Promise(resolve => setImmediate(resolve));
+	requests[1]('["1","2"]');
+	await Promise.all([drop, refresh]);
+	assert.deepEqual(placed, ["2"], "a newer metadata request must finish before the drop");
+}
+console.log("ok - a background refresh does not lose a drop");

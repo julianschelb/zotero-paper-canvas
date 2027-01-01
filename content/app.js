@@ -121,13 +121,17 @@
 			boot.textContent = `The view could not be built: ${error}`;
 		},
 
-		async refresh() {
+		refresh() {
 			if (!this.started) return;
 			if (!this.state || !this.el) {
 				this.refreshPending = true;
 				return;
 			}
-			const revision = ++this.revision;
+			this.latestRefresh = this.readPapers(++this.revision);
+			return this.latestRefresh;
+		},
+
+		async readPapers(revision) {
 			try {
 				const data = await host.getPapers();
 				if (revision === this.revision) this.setData(JSON.parse(data));
@@ -136,6 +140,9 @@
 				host.log(`refresh failed: ${e}`);
 				if (revision === this.revision) this.showFailure(e);
 			}
+			// A drop is waiting for its paper. If a library notification won
+			// the race, let the caller wait for that newer metadata instead.
+			if (revision !== this.revision) return this.latestRefresh;
 		},
 
 		setData(data) {

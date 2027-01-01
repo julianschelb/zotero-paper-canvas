@@ -166,7 +166,20 @@ async function testPair(test) {
 			target.dispatchEvent(drop);
 			check(drop.defaultPrevented, "Canvas did not accept " + type);
 		}
-		await wait(() => canvas()?.view?.canvas?.cards.length === 2, "dropped card");
+		try {
+			await wait(() => canvas()?.view?.canvas?.cards.length === 2, "dropped card");
+		}
+		catch (error) {
+			const entry = pane("board").canvas;
+			test.report.drop = {
+				ids: [...entry.added], pending: entry.pendingDrops, suspended: entry.suspended,
+				delivered: entry.scope.itemIDs, requested: entry.session.sequence,
+				loaded: canvas()?.lastSequence, revision: canvas()?.revision, keys: [...canvas().byID.keys()],
+				active: canvas()?.view?.canvas?.active, count: canvas()?.view?.canvas?.cards.length,
+				message: target.querySelector(".scratch-feedback")?.textContent
+			};
+			throw error;
+		}
 		count = 2;
 		paper = Zotero.Items.get(selected());
 		await steps("Drag a second paper from the graph list to the canvas");
