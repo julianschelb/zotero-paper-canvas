@@ -4,7 +4,7 @@
 			"updates": [
 				{
 					"version": "0.1.0",
-					"update_hash": "sha256:7eb88a5c5981d6161e8269b3fb31e55bda7e9448ac6058ebd00e6bdf399e779b",
+					"update_hash": "sha256:122c11581d62a64d1cf432ded91f7ea27632c254c4c0c4ee210104e87ec05427",
 					"update_link": "https://github.com/julianschelb/zotero-paper-canvas/releases/download/v0.1.0/paper-canvas-0.1.0.xpi",
 					"applications": {
 						"zotero": {
