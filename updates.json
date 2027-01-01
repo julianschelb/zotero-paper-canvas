@@ -1,0 +1,19 @@
+{
+	"addons": {
+		"paper-canvas@julianschelb.github.io": {
+			"updates": [
+				{
+					"version": "0.1.0",
+					"update_hash": "sha256:899299483bf25db9f17b6c3fe82b26bd0b68161b4571a36d645452ffea35ba67",
+					"update_link": "https://github.com/julianschelb/zotero-paper-canvas/releases/download/v0.1.0/paper-canvas-0.1.0.xpi",
+					"applications": {
+						"zotero": {
+							"strict_min_version": "8.0",
+							"strict_max_version": "11.*"
+						}
+					}
+				}
+			]
+		}
+	}
+}
