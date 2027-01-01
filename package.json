@@ -1,0 +1,26 @@
+{
+  "name": "zotero-paper-canvas",
+  "version": "0.1.0",
+  "description": "Arrange papers, PDF pages, notes and images on named canvases in Zotero.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/suite.mjs check",
+    "review": "node scripts/review-structure.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node scripts/suite.mjs test",
+    "verify": "node scripts/verify-package.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/julianschelb/zotero-paper-canvas.git"
+  },
+  "author": "Julian Schelb",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
