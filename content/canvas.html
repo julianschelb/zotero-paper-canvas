@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Canvas</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="desknotes.css">
+<link rel="stylesheet" href="deskcanvas.css">
+<link rel="stylesheet" href="canvasnotes.css">
+</head>
+<body>
+<div id="app" class="app" hidden>
+	<header class="toolbar" id="toolbar" role="toolbar"></header>
+	<div class="main">
+		<aside class="sidebar" id="sidebar"></aside>
+		<main class="stage" id="stage"></main>
+	</div>
+	<footer class="statusbar" id="statusbar"></footer>
+</div>
+<div id="boot" class="boot">Loading…</div>
+<div id="save-alert" class="save-alert" role="alert" hidden>
+	<span></span>
+	<button class="btn" id="save-retry" title="Try saving again">Retry</button>
+	<button class="btn" id="save-copy" title="Save a separate copy of your changes">Save a Copy…</button>
+	<button class="btn" id="save-dismiss" title="Dismiss this warning">Dismiss</button>
+</div>
+<script src="viewport.js"></script>
+<script src="pageTools.js"></script>
+<script src="desknotes.js"></script>
+<script src="deskPages.js"></script>
+<script src="canvasState.js"></script>
+<script src="canvasnotes.js"></script>
+<script src="canvaspdf.js"></script>
+<script src="deskcanvas.js"></script>
+<script src="deskview.js"></script>
+<script src="navigation.js"></script>
+<script src="pageBridge.js"></script>
+<script src="viewState.js"></script>
+<script src="paperList.js"></script>
+<script src="pageCommands.js"></script>
+<script src="shortcuts.js"></script>
+<script src="boardView.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+/* Zotero supplies the font, the density and its colours. The host reads the colours named in
+   NATIVE_COLOURS (pageTools.js) from its window and the page sets them on the root element.
+   The copies below are Zotero's own values, for the moment before they arrive.  */
+:root {
+  --accent-blue: #4072e5; --accent-blue10: rgba(64, 114, 229, .1); --accent-blue30: rgba(64, 114, 229, .3);
+  --accent-green: #39bf68; --accent-orange: #ff794c; --accent-red: #db2c3a; --accent-yellow: #faa700; --accent-white: #fff;
+  --fill-primary: rgba(0, 0, 0, .85); --fill-secondary: rgba(0, 0, 0, .55); --fill-tertiary: rgba(0, 0, 0, .25);
+  --fill-quarternary: rgba(0, 0, 0, .1); --fill-quinary: rgba(0, 0, 0, .05);
+  --color-background: #fff; --color-border: rgba(0, 0, 0, .15); --color-panedivider: #dadada;
+  --color-sidepane: #f2f2f2; --color-toolbar: #f9f9f9; --color-button: #fff; --color-menu: #f6f6f6;
+  --color-quarternary-on-sidepane: #d9d9d9;
+  --material-background: var(--color-background); --material-sidepane: var(--color-sidepane); --material-toolbar: var(--color-toolbar);
+  --material-panedivider: 1px solid var(--color-panedivider); --material-border-quarternary: 1px solid var(--fill-quarternary);
+  /* Selection and keyboard focus follow the system on macOS and Linux. */
+  --color-accent: var(--accent-blue); --color-focus-border: var(--color-accent); --focus-ring: 2px;
+  --color-search-background: var(--color-background); --color-search-border: var(--fill-quinary);
+  --view-icon: #3871d8;
+  /* Older frame cards store these colour names in the board. */
+  --tag-blue: #368bcb; --tag-gray: #aaa; --tag-green: #379d77; --tag-indigo: #576dd9; --tag-magenta: #e56eee; --tag-orange: #da8642;
+  --tag-plum: #a6507b; --tag-purple: #8d73c7; --tag-red: #d76069; --tag-teal: #1397a3; --tag-yellow: #d7a11e;
+  --row: 27px; --font-size: 13px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-blue10: rgba(64, 114, 229, .3); --accent-blue30: rgba(64, 114, 229, .45);
+    --accent-green: rgba(57, 191, 104, .85); --accent-orange: rgba(255, 121, 76, .85); --accent-red: rgba(219, 44, 58, .9); --accent-yellow: rgba(250, 167, 0, .8);
+    --fill-primary: rgba(255, 255, 255, .898); --fill-secondary: rgba(255, 255, 255, .55); --fill-tertiary: rgba(255, 255, 255, .3);
+    --fill-quarternary: rgba(255, 255, 255, .12); --fill-quinary: rgba(255, 255, 255, .06);
+    --color-background: #1e1e1e; --color-border: rgba(255, 255, 255, .18); --color-panedivider: #404040;
+    --color-sidepane: #303030; --color-toolbar: #272727; --color-button: #404040; --color-menu: #282828;
+    --color-quarternary-on-sidepane: #494949;
+    --view-icon: #8eb6ff;
+    --tag-blue: #64b1ef; --tag-gray: #aaa; --tag-green: #50c997; --tag-magenta: rgba(229, 110, 238, .85);
+    --tag-orange: #eea066; --tag-purple: #b89aef; --tag-red: #f38288; --tag-yellow: #e6b959; --tag-teal: #52bcca;
+  }
+}
+[data-density="compact"] { --row: 22px; }
+/* Zotero draws the system's translucent focus ring three pixels wide on macOS. */
+[data-platform="mac"] { --focus-ring: 3px; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: var(--material-background); color: var(--fill-primary);
+  font: var(--font-size)/1.35 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  -moz-user-select: none; user-select: none; cursor: default;
+}
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.boot { padding: 16px; color: var(--fill-secondary); }
+.app { height: 100%; display: flex; flex-direction: column; }
+svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+svg.i16 { width: 16px; height: 16px; }
+:focus { outline: none; }
+:focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-ring) var(--color-focus-border); }
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  flex: none; height: max(45px, 2.3em); display: flex; align-items: center; gap: 7px; padding: 0 12px;
+  white-space: nowrap; overflow-x: auto; scrollbar-width: thin;
+  background: var(--material-toolbar); border-bottom: var(--material-panedivider);
+}
+.toolbar > button { flex: none; }
+.tb { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; min-width: 28px; padding: 0 4px;
+  border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary); }
+.tb:hover:not(:disabled) { background: var(--fill-quinary); }
+.tb:active:not(:disabled), .tb[aria-pressed="true"], .tb.open { background: var(--fill-quarternary); }
+.tb.text { padding: 0 8px; color: var(--fill-primary); }
+/* As in Zotero's toolbars, a disabled button loses its colour and keeps its place. */
+.tb:disabled, .tb.text:disabled { color: var(--fill-tertiary); }
+.tb .caret { width: 8px; height: 8px; stroke-width: 1.6; margin-inline-start: -1px; opacity: .7; }
+.tb .badge { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent-blue); color: var(--accent-white); font-size: 11px; line-height: 16px; text-align: center; }
+.toolbar .grow { flex: 1; min-width: 4px; }
+@media (max-width: 760px) {
+  .toolbar { padding: 0 6px; gap: 3px; }
+  .toolbar .tb.text { padding: 0 4px; }
+}
+
+/* ---------- body ---------- */
+.main { flex: 1; min-height: 0; display: flex; }
+.sidebar { flex: none; width: 288px; display: flex; flex-direction: column; min-height: 0; background: var(--material-sidepane); border-inline-end: var(--material-panedivider); }
+.stage { flex: 1; min-width: 0; position: relative; overflow: hidden; background: var(--material-background); }
+:root[data-view="desk"] .stage {
+  background-image: radial-gradient(circle, var(--fill-quarternary) 1px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+
+/* sidebar: the search field of Zotero's toolbar and sections like the ones of the item pane */
+.search { position: relative; margin: 12px 12px 5px; flex: none; }
+.search input { width: 100%; height: max(28px, 1.65em); padding: 0 26px 0 28px; font-size: calc(var(--font-size) - .5px); border-radius: 5px; border: 1px solid var(--color-search-border); background: var(--color-search-background); color: var(--fill-primary); -moz-user-select: text; user-select: text; }
+.search input::placeholder, .scope-picker input[type="search"]::placeholder { color: var(--fill-tertiary); opacity: 1; }
+.search input:focus { box-shadow: 0 0 0 var(--focus-ring) var(--color-focus-border); }
+.search > svg.i { position: absolute; left: 7px; top: calc(50% - 8px); width: 16px; height: 16px; color: var(--fill-secondary); pointer-events: none; }
+.search .clear { position: absolute; right: 4px; top: calc(50% - 11px); width: 22px; height: 22px; min-width: 0; padding: 0; }
+/* the paper list takes the room that is left and scrolls by itself; the keys below it stay in sight */
+.sections { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sec.papers { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.sec.papers[data-open="false"] { flex: none; }
+.sec.papers > .body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.sec.papers[data-open="true"] { min-height: 118px; }
+.sec { border-top: var(--material-border-quarternary); }
+.sec:first-child { border-top: 0; }
+.sec > .head { flex: none; display: flex; align-items: center; gap: 4px; min-height: calc(var(--row) + 10px); padding: 0 10px 0 16px; position: sticky; top: 0; z-index: 2; background: var(--material-sidepane); }
+.sec > .head .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec > .head .count, .r .n { color: var(--fill-secondary); font-size: calc(var(--font-size) - 2px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sec > .head .count { padding: 1px 5px; margin-inline-start: 2px; border-radius: 5px; background: var(--fill-quinary); }
+.sec > .head .count:empty { display: none; }
+.sec > .head .grow { flex: 1; }
+.sec > .head .tb { height: 22px; min-width: 22px; padding: 0 3px; }
+.sec > .head .tb.text { padding: 0 5px; color: var(--fill-secondary); font-size: calc(var(--font-size) - 1px); gap: 5px; }
+.sec.papers > .head { gap: 2px; }
+.papers > .head .title, .papers > .head .tb:not(.text) { flex: none; }
+.papers > .head #sort { padding-inline: 3px; }
+#sort span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec > .head .twisty { transition: transform .12s; }
+.sec[data-open="false"] > .head .twisty { transform: rotate(-90deg); }
+.sec[data-open="false"] > .body { display: none; }
+.sec > .body { padding: 0 10px 6px; }
+.sec .hint { color: var(--fill-secondary); padding: 2px 6px 4px; line-height: 1.3; }
+.rowlist { display: flex; flex-direction: column; }
+.r { display: flex; align-items: center; gap: 6px; min-height: var(--row); padding: 0 6px; border-radius: 5px; border: 0; background: transparent; text-align: start; width: 100%; color: var(--fill-primary); }
+.r:hover { background: var(--fill-quinary); }
+.r[aria-selected="true"] { background: var(--color-quarternary-on-sidepane); }
+.sidebar:focus-within .r[aria-selected="true"] { background: var(--color-accent); color: var(--accent-white); }
+.sidebar:focus-within .r[aria-selected="true"] .sub, .sidebar:focus-within .r[aria-selected="true"] .n { color: rgba(255, 255, 255, .8); }
+.r .main-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r .sub { color: var(--fill-secondary); }
+img.ti { flex: none; width: 15px; height: 15px; }
+.r .ti { margin-inline-start: -1px; }
+.r.paper { height: var(--paper-height); flex: none; gap: 8px; }
+.paper .primary { display: block; font-size: calc(var(--font-size) - .5px); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.paper .sub { display: block; font-size: calc(var(--font-size) - 1.5px); overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.btn { height: 24px; padding: 0 10px; border-radius: 5px; border: 0; background: var(--color-button); box-shadow: 0 0 0 .5px var(--fill-tertiary), 0 .5px 1px rgba(0, 0, 0, .15); color: var(--fill-primary); }
+/* The button's own shadow takes the place of the page's focus ring, so it gets an outline.
+   The gap keeps the ring apart from a button that is itself blue. */
+.btn:focus-visible { outline: var(--focus-ring) solid var(--color-focus-border); outline-offset: 1px; }
+.btn:active { background: var(--fill-quinary); }
+.btn:disabled { color: var(--fill-tertiary); }
+
+/* ---------- status bar ---------- */
+.statusbar { flex: none; min-height: max(28px, 1.5em); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; font-size: calc(var(--font-size) - 1px); border-top: var(--material-panedivider); background: var(--material-toolbar); color: var(--fill-secondary); white-space: nowrap; }
+.statusbar .msg { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.paper-navigation { display: flex; flex: none; align-items: center; gap: 2px; }
+.paper-navigation:not(:has(button:not([hidden]))) { display: none; }
+.statusbar .paper-navigation #paper-go { color: var(--view-icon); gap: 5px; font-weight: 500; }
+.statusbar .paper-navigation #paper-go .caret { width: 8px; height: 8px; }
+.statusbar .paper-navigation button:enabled, .statusbar .link { cursor: pointer; }
+.statusbar .grow { flex: 1; }
+.statusbar .tb { height: 20px; min-width: 22px; padding: 0 2px; }
+.statusbar .tb svg.i { width: 16px; height: 16px; }
+.statusbar .zoom { min-width: 40px; text-align: center; font-size: calc(var(--font-size) - 1.5px); font-variant-numeric: tabular-nums; }
+/* ---------- desk ---------- */
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.world > svg.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+
+/* Let the page give up space while a save needs attention. Floating a
+   warning over the bottom of the page blocks the Canvas editing tools. */
+body:has(> .save-alert:not([hidden])) { display: flex; flex-direction: column; }
+body > .app { min-height: 0; }
+.save-alert {
+	flex: none;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 6px 8px;
+	max-height: 40%;
+	overflow: auto;
+	border-top: 1px solid var(--accent-orange);
+	background: var(--material-toolbar);
+}
+.save-alert span { flex: 1 1 14em; overflow-wrap: anywhere; }
+
+.library-mode .toolbar { height: max(37px, 2.3em); gap: 2px; padding: 0 6px; }
+ .library-mode .toolbar :is(#tb-sidebar, #tb-reader) { display: none; }
+.library-mode .toolbar .tb { padding: 0 4px; gap: 3px; }
+.library-mode .toolbar .tb:enabled { color: var(--fill-secondary); }
+.library-mode .toolbar .tb .i:not(.caret) { width: 18px; height: 18px; }
+/* The name of the open canvas stays readable at every width of the panel. */
+.toolbar #tb-board { min-width: 0; flex-shrink: 1; color: var(--fill-primary); font-weight: 600; }
+.toolbar #tb-board .board-name { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-mode .toolbar #tb-board .caret { display: inline; }
+.library-mode .statusbar { padding: 0 6px; gap: 3px; min-height: 26px; }
+@media (max-width: 415px) {
+  .library-mode .toolbar .tb .caret { display: none; }
+  .library-mode .toolbar .tb { min-width: 30px; }
+  .library-mode .statusbar .paper-navigation { gap: 0; }
+  .library-mode .statusbar .paper-navigation #paper-go { padding: 0 4px; }
+}
