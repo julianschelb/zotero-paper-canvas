@@ -73,7 +73,8 @@
 		},
 
 		preparePage(settings, stored) {
-			this.settings = settings || {};
+			// Reader and companion events can arrive while the first page loads.
+			this.settings = { ...settings, ...this.settings };
 			this.pendingLibrarySelection ??= this.settings.initialSelection;
 			if (this.settings.embedded) {
 				document.documentElement.classList.add("library-mode");
