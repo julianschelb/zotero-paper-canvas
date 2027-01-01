@@ -159,7 +159,8 @@ var PaperCanvasBoards = {
 		if (!desk || typeof desk !== "object") return false;
 		if (desk.canvas) return Array.isArray(desk.canvas.cards) && desk.canvas.cards.length > 0;
 		// Before 0.9 the Desk was a set of lists. The page imports them on first opening.
-		return ["notes", "frames", "labels", "links"].some(key => Array.isArray(desk[key]) && desk[key].length > 0)
+		// Graph links also live in desk.links. Without a layout there is no board to copy.
+		return ["notes", "frames", "labels"].some(key => Array.isArray(desk[key]) && desk[key].length > 0)
 			|| (!!desk.cards && typeof desk.cards === "object" && Object.keys(desk.cards).length > 0);
 	},
 

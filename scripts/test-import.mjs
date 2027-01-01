@@ -123,6 +123,8 @@ console.log("ok - list state, tab mapping, storage collisions, retries after ren
 		"desks/1-CSHELF.json": snapshot("fallback"),
 		"desks/1-CDELETED.json": snapshot("discarded"),
 		"desks/1-CEMPTY.json": JSON.stringify({ desk: { notes: [] } }),
+		// Linking two nodes in a graph writes desk.links even without a board.
+		"desks/1-CLINKS.json": JSON.stringify({ view: "graph", desk: { links: [{ a: "ONE", b: "TWO" }] } }),
 		"desks/1-CSHELF.json.bak": snapshot("backup")
 	});
 	assert.equal(await importer.firstStart(), "1 canvas imported, 1 unreadable.");
@@ -162,3 +164,23 @@ console.log("ok - a named board and its older file yield one board, hidden entri
 	assert.equal(await importer.run(), "1 canvas imported.", "manual import still works after a clean install");
 }
 console.log("ok - selected papers, collections, group libraries, manual import and an empty installation");
+
+// A disk error after writing the cards must not leave the list only in memory.
+{
+	const { files, prefs, importer, boards } = environment({
+		"boards/index.json": index([named]),
+		"boards/1-BONE.json": snapshot("keep")
+	}, {}, { "citationgraph.openCanvasTabs": '[[1,"BONE"]]' });
+	const writeIndex = boards.writeIndex;
+	boards.writeIndex = () => { throw Error("No space"); };
+	assert.match(await importer.firstStart(), /Try again/);
+	assert.ok(!prefs["papercanvas.imported"]);
+	boards.writeIndex = writeIndex;
+	await importer.run();
+	await boards.reset();
+	assert.equal((await boards.list(1)).length, 1, "the retry committed the index");
+	assert.equal(prefs["papercanvas.openCanvasTabs"], '[[1,"BONE"]]');
+	assert.equal(await importer.run(), "0 canvases imported, 1 already imported.");
+	assert.equal([...files.keys()].filter(file => file.startsWith(target + "boards/1-")).length, 1);
+}
+console.log("ok - retry a failed import index write before marking the first import complete");

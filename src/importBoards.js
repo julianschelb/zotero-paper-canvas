@@ -24,7 +24,11 @@ var PaperCanvasImport = {
 
 	async copy(first) {
 		const index = await PaperCanvasBoards.index();
-		const result = { added: 0, failed: 0, existing: 0, tabs: [] };
+		// A failed index write leaves valid new files and their IDs in memory.
+		// Retry that write even when the next scan finds no additional boards.
+		const retry = this.uncommitted?.index === index ? this.uncommitted : null;
+		first ||= !!retry?.first;
+		const result = { added: 0, failed: 0, existing: 0, tabs: retry?.tabs || [] };
 		for await (const source of this.sources()) {
 			try {
 				await this.add(index, source, result);
@@ -36,8 +40,10 @@ var PaperCanvasImport = {
 		}
 
 		// Commit the list and the import ledger together, after all copies.
-		if (result.added) {
+		if (result.added || retry) {
+			this.uncommitted = { index, first, tabs: result.tabs };
 			await PaperCanvasBoards.writeIndex();
+			this.uncommitted = null;
 			PaperCanvasBoards.changed();
 		}
 		if (first) this.restorePreferences(index.imports, result.tabs);
