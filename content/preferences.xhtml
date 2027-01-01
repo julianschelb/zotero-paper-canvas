@@ -1,0 +1,14 @@
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      id="paper-canvas-prefs">
+	<groupbox>
+		<label><html:h2>PDF reader</html:h2></label>
+		<checkbox id="pc-library-reader" label="Open PDFs beside the library list on double-click" tooltiptext="Open PDFs beside the library list on double-click" preference="extensions.zotero.papercanvas.libraryReader" native="true"/>
+	</groupbox>
+	<groupbox>
+		<label><html:h2>Import canvases</html:h2></label>
+		<description>Copy canvases from Citation Graph. Your original files stay where they are.</description>
+		<hbox><button id="pc-import" label="Import Canvases"/></hbox>
+		<description id="pc-import-result" role="status"/>
+	</groupbox>
+</vbox>

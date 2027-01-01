@@ -1,0 +1,419 @@
+/* Paper Canvas styles for Zotero's main window. Loaded into the main window, so
+   Zotero's style variables apply directly. */
+
+/* Some macOS releases still set --color-focus-border to a removed system
+   colour. Use Zotero's own blue for keyboard focus throughout this window. */
+
+/* the icon of the tab and of the toolbar button */
+.icon-item-type[data-item-type="paper-canvas"] {
+	background: url("icons/canvas16.svg") no-repeat center/contain;
+	-moz-context-properties: fill, fill-opacity;
+	fill: var(--fill-secondary);
+}
+.paper-canvas-tb {
+	list-style-image: url("icons/canvas16.svg");
+	-moz-context-properties: fill, fill-opacity;
+	fill: currentColor;
+}
+/* Its neighbour shows the PDF of the selected paper beside the list. */
+.paper-canvas-tb-pdf {
+	list-style-image: url("icons/pdf20.svg");
+	-moz-context-properties: fill, fill-opacity;
+	fill: currentColor;
+}
+/* Use the same pressed state as the reader's Keep This PDF control. */
+.zotero-tb-button:is(.paper-canvas-tb, .paper-canvas-tb-pdf)[aria-pressed="true"] {
+	background-color: var(--fill-quinary);
+	fill: var(--accent-blue);
+}
+@media (prefers-color-scheme: dark) {
+	.zotero-tb-button:is(.paper-canvas-tb, .paper-canvas-tb-pdf)[aria-pressed="true"] { fill: var(--accent-azure); }
+}
+.zotero-tb-button:is(.paper-canvas-tb, .paper-canvas-tb-pdf):focus-visible {
+	outline: 2px solid var(--accent-blue);
+	outline-offset: -2px;
+}
+.paper-canvas-back {
+	list-style-image: url("icons/arrow-left.svg");
+	-moz-context-properties: fill;
+	fill: currentColor;
+}
+
+/* The canvases of the selected library, below Zotero's collection tree. Rows
+   have the height, inset and highlight of the rows of that tree. */
+.pc-canvases {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	max-height: 40%;
+	padding: 2px 8px 6px;
+	border-top: var(--material-panedivider);
+	background: var(--material-sidepane);
+	color: var(--fill-primary);
+	--pc-row: 28px;
+}
+:root[zoteroUIDensity="compact"] .pc-canvases { --pc-row: 22px; }
+.pc-canvases button {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+	font: inherit;
+	color: inherit;
+}
+.pc-canvases-head { display: flex; align-items: center; gap: 2px; }
+.pc-canvases-toggle {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	height: var(--pc-row);
+	padding-inline: 4px;
+	border-radius: 5px;
+	text-align: start;
+	color: var(--fill-secondary);
+	font-weight: 590;
+}
+.pc-canvases-twisty, .pc-canvases-icon, .pc-canvases-new::before {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+}
+.pc-canvases-twisty {
+	mask: url("icons/chevron-8.svg") center / 8px no-repeat;
+	transition: transform .12s ease-out;
+}
+.pc-canvases-toggle[aria-expanded="false"] .pc-canvases-twisty { transform: rotate(-90deg); }
+.pc-canvases-toggle[aria-expanded="false"] .pc-canvases-twisty:dir(rtl) { transform: rotate(90deg); }
+.pc-canvases-new {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 5px;
+	color: var(--fill-secondary);
+}
+.pc-canvases-new::before {
+	content: "";
+	mask: url("icons/plus.svg") center / contain no-repeat;
+}
+.pc-canvases-new:hover { background-color: var(--fill-quinary); }
+.pc-canvases :is(button, .pc-canvases-row):focus-visible { outline: 2px solid var(--accent-blue); outline-offset: -2px; }
+.pc-canvases-list { overflow-y: auto; min-height: 0; }
+.pc-canvases-list[hidden] { display: none; }
+.pc-canvases-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: var(--pc-row);
+	padding-inline: 24px 6px;
+	border-radius: 5px;
+	cursor: default;
+}
+.pc-canvases-icon {
+	color: var(--fill-secondary);
+	background: url("icons/canvas16.svg") no-repeat center / contain;
+	-moz-context-properties: fill, fill-opacity;
+	fill: currentColor;
+}
+.pc-canvases-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-canvases-row[aria-current="true"] { background-color: var(--color-quarternary-on-sidepane, var(--fill-quinary)); }
+.pc-canvases-empty { padding-inline: 24px 6px; line-height: var(--pc-row); color: var(--fill-tertiary); }
+@media (prefers-reduced-motion: reduce) {
+	.pc-canvases-twisty { transition: none; }
+}
+
+/* Canvas and optional PDF | item pane | Zotero section buttons */
+.paper-canvas-tab { min-width: 0; min-height: 0; background-color: var(--material-sidepane); }
+.paper-canvas-tab > .paper-canvas-splitter[state="collapsed"] { background-color: var(--material-sidepane); }
+.paper-canvas-workspace { min-width: 320px; min-height: 0; }
+.paper-canvas-workspace > browser { min-width: 320px; min-height: 0; }
+.paper-canvas-pane { min-width: 320px; background: var(--material-sidepane); }
+.paper-canvas-tab > item-pane-sidenav { flex: none; }
+.paper-canvas-pane-deck { min-width: 0; }
+.paper-canvas-pane-message { color: var(--fill-secondary); padding: 24px; text-align: center; }
+
+/* One thin rule beside the PDF, as beside Zotero's item details. The rest of
+   the splitter overlaps its neighbour and only takes the pointer. */
+:is(.pc-library-reader, .paper-canvas-workspace) > splitter {
+	min-width: var(--draggable-size, 5px);
+	margin-inline-start: calc(1px - var(--draggable-size, 5px));
+	border-inline-end: var(--material-panedivider);
+}
+
+/* The canvas and PDF each have their own content browser. */
+.pc-reader {
+	position: relative;
+	min-height: 0;
+	background-color: var(--material-sidepane);
+	color: var(--fill-primary);
+}
+.paper-canvas-workspace > .pc-reader {
+	width: min(58%, 940px);
+	min-width: 290px;
+	max-width: calc(100% - 330px);
+}
+/* Leave room for both documents even with a wide saved item pane. */
+.paper-canvas-workspace:has(> .pc-reader) ~ .paper-canvas-pane {
+	max-width: calc(100vw - 680px);
+}
+/* At small widths the item pane starts collapsed. If a section is opened,
+   stack the canvas above the reader without moving either browser in the DOM. */
+@media (max-width: 1000px) {
+	.paper-canvas-workspace:has(> .pc-reader) ~ .paper-canvas-pane {
+		max-width: calc(100vw - 380px);
+	}
+	.paper-canvas-workspace:has(~ .paper-canvas-pane:not([collapsed="true"])):has(> .pc-reader) {
+		flex-direction: column;
+		& > .pc-reader {
+			width: 100% !important;
+			max-width: none;
+			height: 60%;
+			border-top: var(--material-panedivider);
+		}
+		& > splitter { display: none; }
+	}
+}
+.pc-reader-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 10px 0 16px;
+	min-height: max(45px, 2.3em);
+	background-color: var(--material-toolbar);
+	border-bottom: var(--material-panedivider);
+}
+.pc-reader-title {
+	flex: 1;
+	font-weight: 550;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+.pc-reader-message {
+	position: absolute;
+	inset: 42% 16px auto;
+	text-align: center;
+	color: var(--fill-secondary);
+}
+.pc-reader > browser.reader {
+	min-width: 0;
+	min-height: 0;
+	flex: 1;
+}
+:is(.pc-reader, .pc-library-panel) button {
+	appearance: none;
+	font: inherit;
+	border: none;
+	border-radius: 5px;
+	min-height: 28px;
+	padding-inline: 10px;
+	margin: 0;
+	background: transparent;
+	color: var(--fill-secondary);
+}
+/* Local icons match the native button size. Zotero 8 blocks chrome URLs here. A mask
+   takes the button's text colour in both themes. */
+:is(.pc-reader, .pc-library-panel) button.pc-icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+}
+:is(.pc-reader, .pc-library-panel) button.pc-icon::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	mask: var(--pc-icon) center / contain no-repeat;
+}
+.pc-reader-open, .pc-library-open { --pc-icon: url("icons/new-tab.svg"); }
+.pc-reader-close, .pc-library-close { --pc-icon: url("icons/x-8.svg"); }
+.pc-reader-keep { --pc-icon: url("icons/pin.svg"); }
+.pc-reader button.pc-reader-keep[aria-pressed="true"] { color: var(--accent-blue); background-color: var(--fill-quinary); }
+.pc-reader button.pc-icon:disabled { visibility: hidden; }
+:is(.pc-reader, .pc-library-panel) button:hover { background-color: var(--fill-quinary); }
+:is(.pc-reader, .pc-library-panel) button:focus-visible { outline: 2px solid var(--accent-blue); }
+
+@media (prefers-color-scheme: dark) {
+	/* Zotero fades the whole search toolbar in inactive windows. Give it
+	   a matching backing so only the controls dim, even over a light window. */
+	:is(#zotero-items-pane-container, .zotero-items-pane-container):has(> :is(.pc-library-reader, .pc-library-grid)) {
+		background-color: var(--material-toolbar);
+	}
+	.pc-reader button.pc-reader-keep[aria-pressed="true"] { color: var(--accent-azure); }
+}
+
+/* Only the normal library list shares its space with this reader. The
+   surrounding collections, toolbar and item pane keep Zotero's layout. */
+.virtualized-table-container.pc-library-reader {
+	flex-flow: row wrap;
+	container: pc-library / inline-size;
+	min-height: 0;
+	background: var(--material-background);
+}
+.pc-library-reader > div {
+	min-width: 0;
+	min-height: 0;
+}
+.pc-library-reader:not([data-paper-grid]) > .pc-reader {
+	width: min(55%, 900px);
+	min-width: 300px;
+	max-width: calc(100% - 330px);
+}
+/* Reflow in one layout pass so PDF.js never fits the page to a temporary
+   sliver of space while the library becomes narrower. */
+@container pc-library (max-width: 649px) {
+	.pc-library-reader > splitter { display: none; }
+	.pc-library-reader:not([data-paper-grid]) > div { flex-basis: 100%; height: 40%; }
+	.pc-library-reader:not([data-paper-grid]) > .pc-reader {
+		flex: 0 0 100%;
+		max-width: none;
+		height: 60%;
+		border-top: var(--material-panedivider);
+	}
+}
+
+/* The item tree stays in its native host. Track names are shared between the
+   two orientations so switching does not recreate either content browser. */
+.virtualized-table-container.pc-library-grid {
+	display: grid;
+	min-height: 0;
+	--pc-pdf-gap: 0px;
+	--pc-pdf-size: 0px;
+	--pc-list-size: 40%;
+	grid-template-areas: "list split board reader-split reader";
+	grid-template-columns: var(--pc-list-size) 1px minmax(0, 1fr) var(--pc-pdf-gap) var(--pc-pdf-size);
+	grid-template-rows: minmax(0, 1fr);
+}
+.pc-library-grid[data-paper-pdf] { --pc-pdf-gap: 1px; }
+.pc-library-grid[data-pc-grid="below"] {
+	grid-template-areas:
+		"list  reader-split reader"
+		"split reader-split reader"
+		"board reader-split reader";
+	grid-template-columns: minmax(0, 1fr) var(--pc-pdf-gap) var(--pc-pdf-size);
+	grid-template-rows: var(--pc-list-size) 1px minmax(0, 1fr);
+}
+.pc-library-grid[data-pc-grid="narrow"] {
+	grid-template-areas: "list" "split" "board" "reader-split" "reader";
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: var(--pc-list-size) 1px minmax(0, 1fr) var(--pc-pdf-gap) var(--pc-pdf-size);
+}
+.pc-library-grid > .pc-library-tree { grid-area: list; }
+.pc-library-grid > [data-paper-reader] { grid-area: reader; }
+.pc-library-grid > splitter { display: none; }
+.pc-library-grid > :is(.pc-library-tree, [data-paper-reader]) {
+	/* The PDF-only splitter can leave inline widths on both sides. */
+	width: auto !important;
+	min-width: 0;
+	min-height: 0;
+}
+/* One thin rule, as beside Zotero's item details. The pointer target reaches
+   three pixels to either side without taking space from the panes. */
+.pc-library-grid > .pc-library-divider {
+	grid-area: split;
+	position: relative;
+	z-index: 2;
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+	background-color: var(--color-panedivider);
+}
+.pc-library-grid > .pc-library-divider::after {
+	content: "";
+	position: absolute;
+	inset: 0 -3px;
+}
+.pc-library-grid > .pc-library-divider[aria-orientation="horizontal"] { cursor: row-resize; }
+.pc-library-grid > .pc-library-divider[aria-orientation="horizontal"]::after { inset: -3px 0; }
+.pc-library-grid > .pc-library-divider:is(:focus-visible, :active) {
+	background-color: var(--accent-blue);
+	box-shadow: 0 0 0 1px var(--accent-blue);
+	outline: none;
+}
+.pc-library-grid > .pc-library-pdf-divider { grid-area: reader-split; }
+
+.pc-library-panel {
+	grid-area: board;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--material-background);
+	color: var(--fill-primary);
+}
+.pc-library-page {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+.pc-library-page > browser {
+	flex: 1;
+	min-height: 0;
+	min-width: 0;
+}
+.pc-library-panel .pc-reader-bar {
+	gap: 5px;
+	padding-inline: 6px;
+	min-height: max(36px, 2.3em);
+}
+.pc-library-space { flex: 1; }
+.pc-library-panel { container: pc-panel / inline-size; }
+@container pc-panel (max-width: 400px) {
+	.pc-library-panel .pc-reader-bar { gap: 3px; }
+}
+.pc-library-empty {
+	margin: auto;
+	padding: 16px;
+	max-width: 26em;
+	text-align: center;
+	color: var(--fill-secondary);
+}
+.pc-library-empty[hidden] { display: none; }
+.pc-library-panel button.pc-library-new {
+	margin-top: 8px;
+	color: var(--fill-primary);
+	background-color: var(--color-button, var(--material-background));
+	box-shadow: 0 0 0 0.5px var(--fill-quarternary), 0 0.5px 2.5px rgb(0 0 0 / .3);
+}
+.pc-library-arrange {
+	display: flex;
+	padding: 2px;
+	border-radius: 6px;
+	background: var(--fill-quinary);
+}
+.pc-library-arrange button {
+	display: grid;
+	place-items: center;
+	min-height: 23px;
+	width: 27px;
+	padding: 0;
+	border-radius: 4px;
+}
+.pc-library-arrange button[aria-pressed="true"] {
+	background: var(--material-background);
+	color: var(--accent-blue);
+	box-shadow: 0 1px 2px rgb(0 0 0 / .17);
+}
+.pc-library-arrange button:disabled { opacity: .42; }
+.pc-library-arrange button::before {
+	content: "";
+	width: 13px;
+	height: 11px;
+	border: 1.4px solid currentColor;
+	border-radius: 2px;
+	background: linear-gradient(90deg, transparent 44%, currentColor 44% 56%, transparent 56%);
+}
+.pc-library-arrange .pc-below::before {
+	background: linear-gradient(transparent 44%, currentColor 44% 56%, transparent 56%);
+}
