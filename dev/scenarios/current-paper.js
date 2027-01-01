@@ -96,7 +96,20 @@ async function scenario(dev) {
 		await reading(outside);
 		if (table.getSelectedItems()[0]?.id !== paper.id) throw Error("The card cleared a filter");
 	});
-	await dev.step("return to the selected row", async () => {
+	await dev.step("return to the selected paper by its card and by its row", async () => {
+		// The collection still has the original row selected. Clicking its
+		// card must bring that PDF back without relying on a row change.
+		selectCard(frame, paper);
+		await reading(paper);
+		if (library.elsewhere || !app.selected.has(String(paper.id)) || table.getSelectedItems()[0]?.id !== paper.id) {
+			throw Error("The card, list and reader disagree after reselecting a paper");
+		}
+		await dev.audit.check("return by the selected paper's card");
+
+		// Repeat the detour and take the native tree's click path instead.
+		selectCard(frame, outside);
+		await reading(outside);
+		await dev.audit.check("show the outside paper again");
 		dev.mouse(panel.tree.querySelector('[aria-selected="true"]'));
 		await reading(paper);
 	});

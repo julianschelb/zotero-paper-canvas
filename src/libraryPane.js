@@ -224,9 +224,12 @@ var PaperCanvasLibraryPane = class {
 		const listed = new Set(this.plugin.topLevel(this.table.getSortedItems()).map(item => item.id));
 		const rows = ids.filter(id => listed?.has(id));
 		if (rows.length && rows.length === ids.length && rows.join() !== this.selectedPapers().join()) {
-			await this.selectKeepingFocus(entry, rows);
+			return this.selectKeepingFocus(entry, rows);
 		}
-		if (entry !== this.canvas || ids.length !== 1 || rows.length) return;
+
+		// Neither an outside card nor the already selected row triggers a
+		// selection event. Tell the reader directly, including on the way back.
+		if (entry !== this.canvas || ids.length !== 1) return;
 		const paper = Zotero.Items.get(ids[0]);
 		if (paper) this.plugin._libraryReaders.get(this.view)?.showElsewhere(paper);
 	}
