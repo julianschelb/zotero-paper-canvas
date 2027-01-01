@@ -18,8 +18,29 @@ var PaperCanvasCanvasList = class {
 		this.tree = view === win.ZoteroPane ? doc.getElementById("zotero-collections-tree") : view.getElement?.("zotero-collections-tree");
 		if (!this.tree?.parentElement) return;
 		this.build(doc);
-		this.follow();
-		this.refresh();
+		this.startFollowing();
+	}
+
+	// The collection tree's element can exist before its event binding, and
+	// restoring the initial row need not send a select event. Retry only
+	// during startup. The listener takes over for subsequent library changes.
+	startFollowing(attempt = 0) {
+		if (!this.root) return;
+		const tree = this.view.collectionsView;
+		if (tree && this.followed !== tree) {
+			this.unfollow?.();
+			this.unfollow = null;
+			this.follow();
+			if (this.unfollow) this.followed = tree;
+		}
+		if (this.unfollow && this.selectedLibrary()) {
+			this.refresh().catch(error => Zotero.logError(error));
+			return;
+		}
+		if (attempt < 20) {
+			const delay = Math.min(50 * 2 ** attempt, 2000);
+			this.startTimer = this.win.setTimeout(() => this.startFollowing(attempt + 1), delay);
+		}
 	}
 
 	element(name, className, text = "") {
@@ -187,6 +208,7 @@ var PaperCanvasCanvasList = class {
 	}
 
 	destroy() {
+		this.win.clearTimeout(this.startTimer);
 		this.unfollow?.();
 		this.unfollow = null;
 		this.root?.remove();
